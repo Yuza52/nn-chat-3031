@@ -1,10 +1,9 @@
-
 {
   "name": "tripnote",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node index.js",
+    "start": "prisma db push && node index.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {
