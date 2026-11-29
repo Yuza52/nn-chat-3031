@@ -1,18 +1,20 @@
+
 {
-  "name": "nn-chat",
+  "name": "tripnote",
   "version": "1.0.0",
-  "description": "NNチャット",
-  "main": "index.js",
+  "private": true,
   "scripts": {
-    "test": "node --test"
+    "start": "node index.js",
+    "postinstall": "prisma generate"
   },
-  "license": "MIT",
   "dependencies": {
-    "@prisma/client": "5.13.0",
-    "cookies": "0.9.1",
-    "dayjs": "1.11.10",
-    "http-auth": "4.2.0",
-    "prisma": "5.13.0",
-    "pug": "3.0.3"
+    "@prisma/client": "^6.0.0",
+    "cookies": "^0.9.1",
+    "dayjs": "^1.11.13",
+    "http-auth": "^4.2.1",
+    "pug": "^3.0.3"
+  },
+  "devDependencies": {
+    "prisma": "^6.0.0"
   }
 }
