@@ -11,8 +11,14 @@ datasource db {
 }
 
 model Post {
-  id        Int      @id @default(autoincrement())
-  content   String
-  postedBy  String   @db.VarChar(255)
-  createdAt DateTime @db.Timestamptz(6) @default(now())
+  id          Int      @id @default(autoincrement())
+  title       String?
+  content     String
+  postedBy    String   @db.VarChar(255)
+  createdAt   DateTime @db.Timestamptz(6) @default(now())
+  destination String   @default("")
+  startDate   DateTime? @db.Date
+  endDate     DateTime? @db.Date
+  budget      Int?
+  memory      String?
 }

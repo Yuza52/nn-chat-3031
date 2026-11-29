@@ -5,7 +5,7 @@ const router = require('./lib/router');
 
 const basic = auth.basic({
   realm: 'Enter username and password.',
-  file: './users.htpasswd'
+  file: process.env.HTPASSWD_FILE || './users.htpasswd'
 });
 
 const server = http.createServer(basic.check((req, res) => {
@@ -18,7 +18,7 @@ const server = http.createServer(basic.check((req, res) => {
     console.error('Client Error', e);
   });
 
-const port = 8000;
-server.listen(port, () => {
+const port = process.env.PORT || 8000;
+server.listen(port, '0.0.0.0', () => {
   console.info(`Listening on ${port}`);
 });

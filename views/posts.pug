@@ -2,6 +2,7 @@ doctype html
 html(lang="ja")
   head
     meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
     link(rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       integrity="sha256-fx038NkLY4U1TCrBDiu5FWPEa9eiZu01EiLryshJbCo="
@@ -9,49 +10,128 @@ html(lang="ja")
     link(rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css")
     link(rel="stylesheet" href="style.css")
-    title NNチャット
+    title TripNote - 旅行の計画と記録
   body.container.overflow-scroll(data-bs-theme=currentTheme)
     nav.navbar.fixed-top.bg-primary
       div.container-fluid
-        h1.text-light.navbar-brand.mx-auto NNチャット
-          i.bi-chat-dots-fill.ms-1
+        h1.navbar-brand.text-light.mx-auto TripNote
+          i.bi-airplane-fill.ms-2
         div.dropdown
-          button.btn.btn-outline-light.dropdown-toggle(type="button" id="menu" data-bs-toggle="dropdown" aria-expanded="false") #{user}
+          button.btn.btn-outline-light.dropdown-toggle(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+            | #{user}
             i.bi-gear-fill.ms-1
-          ul.dropdown-menu.dropdown-menu-end(aria-labelledby="menu")
+          ul.dropdown-menu.dropdown-menu-end
             li
-              - const changeThemeText = (currentTheme === 'light' ? 'ダークモードに切り替え' : 'ライトモードに切り替え');
+              - const changeThemeText = (currentTheme === 'light' ? 'ダークモードに切り替え' : 'ライトモードに切り替え')
               a.dropdown-item(href="/changeTheme") #{changeThemeText}
+            li
               a.dropdown-item(href="/logout") ログアウト
-    each post in posts
-      - const cardClass = (user === post.postedBy ? 'card my-3 border-primary' : 'card my-3')
-      div(class=cardClass)
+
+    main
+      div.text-center.my-4
+        h2.fw-bold 旅の計画と思い出を残そう
+        p.text-secondary あなたの旅を、ひとつずつ記録していきましょう。
+
+      section.card.shadow-sm.my-4
         div.card-body
-          div.d-flex.justify-content-between
-            h5.card-title #{post.postedBy}
-              if post.postedBy === 'admin'
-                i.bi-patch-check-fill.ms-1
-            - const tooltipTitle = `<small>${post.absoluteCreatedAt}</small>`
-            small.card-text.float-end(data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title=tooltipTitle) #{post.relativeCreatedAt}
-          p.card-text.lead #{post.content}
-        - const isDeletable = (user === post.postedBy || user === 'admin')
-        if isDeletable
-          div.card-footer.d-flex.justify-content-end
-            form(method="post" action="/posts/delete")
-              input(type="hidden" name="id" value=post.id)
-              input(type="hidden" name="oneTimeToken" value=oneTimeToken)
-              button(type="submit").btn.btn-outline-danger.btn-sm
-                i.bi-trash
-    div.fixed-bottom.p-4.bg-body
-      form(method="post" action="/posts" name="message-form").container-fluid.row.g-3
-        div.col-12
-          textarea(name="content" rows="4" placeholder="Ctrl(Command)+Enterで送信できます").form-control
-          input(type="hidden" name="oneTimeToken" value=oneTimeToken)
-        div.col-12
-          button(type="submit").btn.btn-primary.float-end
-            i.bi-send
+          h3.card-title.mb-3
+            i.bi-plus-circle.me-2
+            | 新しい旅行を登録
+          form(method="post" action="/posts")
+            input(type="hidden" name="oneTimeToken" value=oneTimeToken)
+
+            div.mb-3
+              label.form-label(for="title") 旅行タイトル
+              input#title.form-control(type="text" name="title" maxlength="100" placeholder="例：京都・奈良の2泊3日旅行" required)
+
+            div.mb-3
+              label.form-label(for="destination") 旅行先
+              input#destination.form-control(type="text" name="destination" maxlength="255" placeholder="例：京都府・奈良県" required)
+
+            div.row
+              div.col-md-6.mb-3
+                label.form-label(for="startDate") 出発日
+                input#startDate.form-control(type="date" name="startDate")
+              div.col-md-6.mb-3
+                label.form-label(for="endDate") 帰宅日
+                input#endDate.form-control(type="date" name="endDate")
+
+            div.mb-3
+              label.form-label(for="budget") 予定予算（円）
+              input#budget.form-control(type="number" name="budget" min="0" step="1" placeholder="例：30000")
+
+            div.mb-3
+              label.form-label(for="content") 旅行の計画・予定
+              textarea#content.form-control(name="content" rows="4" maxlength="5000" placeholder="行きたい場所や旅行の予定を書いてください。" required)
+
+            div.mb-3
+              label.form-label(for="memory") 旅行の感想・思い出
+              textarea#memory.form-control(name="memory" rows="3" maxlength="5000" placeholder="旅行後に感想や思い出を記録できます。最初は空欄でも大丈夫です。")
+
+            button.btn.btn-primary(type="submit")
+              i.bi-send.me-1
+              | 旅行を登録する
+
+      section.my-5
+        h3.fw-bold.mb-3
+          i.bi-journal-bookmark.me-2
+          | あなたの旅行記録
+        if posts.length === 0
+          div.alert.alert-light.text-center
+            i.bi-suitcase.display-5
+            p.mt-2 まだ旅行が登録されていません。
+            p.text-secondary 最初の旅行を登録してみましょう！
+        else
+          each post in posts
+            article.card.shadow-sm.my-3
+              div.card-body
+                div.d-flex.justify-content-between.align-items-start.flex-wrap
+                  div
+                    h4.card-title.fw-bold #{post.title || 'タイトルなし'}
+                    p.text-primary.mb-2
+                      i.bi-geo-alt-fill.me-1
+                      | #{post.destination || '旅行先未設定'}
+                  small.text-secondary #{post.relativeCreatedAt}
+
+                if post.displayStartDate || post.displayEndDate
+                  p.card-text
+                    i.bi-calendar-event.me-2
+                    | #{post.displayStartDate || '日程未設定'} ～ #{post.displayEndDate || '日程未設定'}
+
+                if post.budget !== null && post.budget !== undefined
+                  p.card-text
+                    i.bi-wallet2.me-2
+                    | 予定予算：#{post.budget.toLocaleString('ja-JP')}円
+
+                hr
+                h5
+                  i.bi-map.me-2
+                  | 旅行の計画
+                p.card-text #{post.content}
+
+                if post.memory
+                  hr
+                  h5
+                    i.bi-heart-fill.text-danger.me-2
+                    | 旅行の思い出
+                  p.card-text #{post.memory}
+                else
+                  p.text-secondary.small 旅行後に思い出を記録しましょう。
+
+                div.d-flex.justify-content-between.align-items-center.flex-wrap
+                  small.text-secondary 登録者：#{post.postedBy}
+                  if user === post.postedBy || user === 'admin'
+                    form(method="post" action="/posts/delete")
+                      input(type="hidden" name="id" value=post.id)
+                      input(type="hidden" name="oneTimeToken" value=oneTimeToken)
+                      button.btn.btn-outline-danger.btn-sm(type="submit")
+                        i.bi-trash.me-1
+                        | 削除
+
+    footer.text-center.text-secondary.my-5
+      p TripNote - 旅の計画と思い出を記録するアプリ
+      p.small © TripNote
 
     script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
       integrity="sha256-qlPVgvl+tZTCpcxYJFdHB/m6mDe84wRr+l81VoYPTgQ="
       crossorigin="anonymous")
-    script(src="nn-chat.js")
