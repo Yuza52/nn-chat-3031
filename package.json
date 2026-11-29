@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "prisma db push && node index.js",
-    "postinstall": "prisma generate"
+    "start": "node index.js",
+    "postinstall": "prisma generate",
+    "build": "npx prisma db push"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",
